@@ -1,7 +1,8 @@
 # MMO Server simulation
 This repo simulates a real MMO backend server, handling hundreds of connections at the same time.
 The point of this repo is to research different optimization tenchines used in real
-production systems, since MMO servers tend to be a high .
+production systems. Since MMO servers tend to be a high user frequency its the
+perfect target to test performance on.
 
 ---
 
@@ -23,6 +24,5 @@ TODO: each benchmark is displayed here
 
 ---
 
-> This repo has been part of my research on backend systems and extremly 
-> performant systems using Rust. 
-> Final conclusions on [my website](https://borrasnil.com/wip)
+> This repo has been part of my research on performant backend systems.
+> Final conclusions on [my website](https://borrasnil.com/WIP)
