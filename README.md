@@ -11,7 +11,67 @@ This system has been developed to be as performant as possible using
 the [Axum](https://docs.rs/axum/latest/axum/) crate and tokio runtime 
 in Rust.
 
-TODO: describe system and architecture
+The work is split into two parts, a RESTful API handling auth and 
+general work and a UDP connection for real time connection that
+works on a 20 tick per second loop.
+
+### API v1
+
+```
+POST    /auth/register
+POST    /auth/login
+POST    /auth/logout
+
+GET     /worlds
+GET     /worlds/{id}/status
+POST    /worlds/{id}/join
+
+GET     /friends
+DELETE  /friends      
+GET     /friends/requests
+POST    /friends/requests
+DELETE  /friends/requests
+
+GET     /msg
+GET     /msg/{player_id}
+POST    /msg/{player_id}
+
+GET     /leaderboards
+GET     /leaderboards/{lb}
+```
+
+### UDP world-server
+
+- **Server messages**
+```
+PlayerWelcome
+PlayerKick
+
+WorldSnapshot
+
+EntitySpawn
+EntityDespawn
+EntityDied
+
+ContainerOpen
+ContainerClose
+ContainerChange
+```
+
+- **Client messages**
+```
+WorldJoin
+WorldDisconnect
+
+Move
+ActiveSlot
+EquipItem
+
+EntityInteract
+EntityAttack
+
+ContainerClick
+```
 
 ### Optimizations
 
