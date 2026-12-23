@@ -1,32 +1,46 @@
+use std::sync::{Arc, Mutex};
 use axum::{
-        routing::get,
-        response::Html,
-        Json,
-        Router,
+    extract::State,
+    routing::get,
+    response::Html,
+    Json,
+    Router,
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use tower_http::trace::TraceLayer;
 
+#[derive(Clone)]
+pub struct AppState {
+    counter: Arc<Mutex<u64>>,
+}
+
 #[tokio::main]
 async fn main() {
-        tracing_subscriber::registry()
-            .with(tracing_subscriber::fmt::layer())
-            .init();
+    tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer())
+        .init();
 
-        let app = Router::new()
-                .route("/", get(home))
-                .layer(TraceLayer::new_for_http());
+    let state = AppState {
+        counter: Arc::new(Mutex::new(0)),
+    };
 
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
-                .await
-                .unwrap();
+    let app = Router::new()
+        .route("/", get(increase_counter))
+        .layer(TraceLayer::new_for_http())
+        .with_state(state);
 
-        tracing::debug!("listening on {}", listener.local_addr().unwrap());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+        .await
+        .unwrap();
 
-        axum::serve(listener, app).await;
+    tracing::debug!("listening on {}", listener.local_addr().unwrap());
+
+    axum::serve(listener, app).await;
 }
 
-async fn home() -> Html<&'static str> {
-        Html("<h1>Hello world</h1>")
-}
+async fn increase_counter(State(state): State<AppState>) -> String {
+    let mut counter = state.counter.lock().unwrap();
+    *counter += 1;
 
+    format!("counter: {}", counter)
+}
